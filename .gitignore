@@ -1,0 +1,44 @@
+# Python virtual environments
+.venv/
+venv/
+env/
+**/.venv/
+**/venv/
+**/env/
+
+# Python cache
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+
+# Environment / secrets
+.env
+.env.*
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Temporary files
+tmp/
+**/tmp/
+*.tmp
+*.log
+
+# Build
+build/
+dist/
+*.egg-info/
+
+# Large generated forensic evidence
+ru/outputs/Lab4_Evidence/baseline.pml
+ru/outputs/Lab5_Substitute_Evidence/evidence.dd
+
+# Large installers / binaries
+i-have-an-assignment-to-run/work/jdk-installer/
+**/winpmem_mini_x64_rc2.exe

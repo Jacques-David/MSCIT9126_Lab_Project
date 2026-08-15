@@ -1,0 +1,742 @@
+pages 21 encrypted False
+
+===PAGE 1===
+Complete Practical Tutorial: MalwareAnalysis & Digital Forensics
+Course: Day 4 — Malware Analysis & Digital Forensics Version: Enriched
+Edition with Full Hands-on Labs
+Part 1: Lab Environment Setup
+1.1 Host System Requirements
+Before you begin, ensure your physical host meets the following minimum requirements:
+Component Minimum Requirement Recommended
+CPU 64-bit x86/AMD64 with Intel VT-x or AMD-V
+virtualization support
+Intel Core i5/i7 or AMD
+Ryzen 5/7
+RAM 8 GB 16 GB or higher
+Disk Space 50 GB free 100 GB+ (SSD
+recommended)
+OS Windows 10 64-bit (1909+) or Windows 11 64-bitWindows 11
+Important: Virtualization must be enabled in your BIOS. Check with CPU-Z
+(Instructions section: VT-x/AMD-V).
+1.2 Required Software
+Software Purpose Source
+VMware Workstation
+Pro 17
+Virtualization
+platform VMware official website
+Kali Linux 2025.x ISOAnalysis platform https://www.kali.org/get-kali/
+Metasploitable 2 Target machine
+(optional) http://sourceforge.net/projects/metasploitable/
+Windows 10/11 ISOMalware sandbox Microsoft official
+Python 3.8+ Runtime for analysis
+tools python.org
+1.3 Virtual Machine Planning
+You will create three virtual machines:
+
+===PAGE 2===
+VM Name OS vCPURAM Disk Network Purpose
+Kali-Analyst Kali Linux 20252 4 GB 40
+GB
+Host-
+Only Analysis platform
+Win-SandboxWindows
+10/11 2 4 GB 40
+GB
+Host-
+Only
+Malware execution
+sandbox
+MetasploitableUbuntu 8.04 1 1 GB 8 GB Host-
+Only Target (optional)
+⚠  CRITICAL: All VMs must use Host-Only networking to ensure complete
+isolation from your physical network.
+Part 2: Installing VMware Workstation & CreatingVMs
+2.1 Install VMware Workstation Pro 17
+1. Download VMware Workstation Pro 17 from the VMware website
+2. Run the installer (e.g., VMware-workstation-full-17.6.4-24832109.exe)
+3. Follow the installation wizard:
+Accept the license agreement
+Choose installation location (default: C:\Program Files (x86)\VMware\VMware 
+Workstation\)
+Uncheck "Help improve VMware Workstation Pro"
+Click "Install" and wait for completion
+4. Enter your license key (or use the evaluation version)
+5. Click "Finish" and restart if prompted
+2.2 Create Kali Linux VM
+Step 1: New Virtual Machine
+1. Open VMware Workstation → Click "Create a New Virtual Machine"
+2. Select "Typical (recommended)" → Next
+3. Select "Installer disc image file (iso)" → Browse to select your Kali Linux ISO
+4. Guest OS: "Linux" → Version: "Debian 10.x 64-bit"
+5. VM Name: "Kali-Analyst" → Choose storage location
+6. Disk size: 40 GB → Select "Store virtual disk as a single file"
+7. Click "Customize Hardware":
+Memory: 4096 MB
+Processors: 2 cores
+Network Adapter: "Host-only"
+8. Click "Finish"
+
+===PAGE 3===
+Step 2: Install Kali Linux
+1. Start the Kali-Analyst VM
+2. Select "Graphical install"
+3. Follow the installation wizard:
+Language: English (or your preference)
+Location: Other → Asia → (your region)
+Keyboard: American English
+Hostname: kali-analyst
+Domain name: leave blank
+Username: analyst
+Password: set a memorable password (e.g., password)
+Disk partitioning: "Guided - use entire disk"
+Software selection: Select "Kali desktop" and "default tools"
+4. After installation completes, reboot the VM
+Note: If you encounter installation issues with Kali 2025.2, try downloading an
+older version such as kali-linux-2025.1c-installer-amd64.iso.
+2.3 Create Windows Sandbox VM
+Step 1: New Virtual Machine
+1. VMware Workstation → Create New Virtual Machine
+2. Select "Typical" → Next
+3. Select Windows ISO file
+4. Guest OS: "Microsoft Windows" → Version: "Windows 10 x64" or "Windows 11 x64"
+5. VM Name: "Win-Sandbox"
+6. Disk size: 40 GB
+7. Customize Hardware:
+Memory: 4096 MB
+Processors: 2 cores
+Network Adapter: "Host-only"
+⚠  Uncheck "Connect at power on" (stay offline during installation)
+8. Click "Finish"
+Step 2: Install Windows
+1. Start the Win-Sandbox VM
+2. Complete Windows installation
+3. Create a local user account (do NOT use a Microsoft account)
+4. After reaching the desktop, disable Windows Update and Windows Defender
+2.4 Import Metasploitable 2 (Optional)
+
+===PAGE 4===
+1. Download Metasploitable 2 from SourceForge
+2. Extract the compressed file (approximately 800 MB)
+3. VMware Workstation → File → Open → Browse to the extracted .vmx file
+4. VM Name will appear as "Metasploitable2"
+5. Right-click the VM → Settings:
+Network Adapter: "Host-only"
+Memory: 1024 MB
+6. Start Metasploitable2 — default credentials: msfadmin / msfadmin
+Part 3: Virtual Network Configuration
+3.1 Configure VMware Host-Only Network
+1. VMware Workstation → Edit → Virtual Network Editor
+2. Select VMnet1 (default Host-Only network)
+3. Ensure "Host-only" mode is selected
+4. Subnet IP: 192.168.56.0
+5. Subnet Mask: 255.255.255.0
+6. Click "DHCP Settings":
+Starting IP: 192.168.56.100
+Ending IP: 192.168.56.200
+7. Click Apply → OK
+3.2 Configure Kali Linux Static IP
+In Kali-Analyst terminal:
+# View current network interfaces
+ip a
+# Edit network configuration
+sudo nano /etc/network/interfaces
+Add the following:
+auto eth0
+iface eth0 inet static
+    address 192.168.56.10
+    netmask 255.255.255.0
+    gateway 192.168.56.1
+Restart networking:
+sudo systemctl restart networking
+ping 192.168.56.1  # Test connectivity
+3.3 Configure Windows Sandbox Static IP
+
+===PAGE 5===
+1. In Win-Sandbox, open Control Panel → Network and Sharing Center → Change
+adapter settings
+2. Right-click Ethernet adapter → Properties
+3. Select "Internet Protocol Version 4 (TCP/IPv4)" → Properties
+4. Select "Use the following IP address" :
+IP address: 192.168.56.20
+Subnet mask: 255.255.255.0
+Default gateway: 192.168.56.1
+5. Click OK
+3.4 Configure Metasploitable 2 Static IP (Optional)
+Start Metasploitable2, log in, and run:
+sudo ifconfig eth0 192.168.56.30 netmask 255.255.255.0
+sudo route add default gw 192.168.56.1
+3.5 Verify Network Connectivity
+From Kali-Analyst terminal:
+ping 192.168.56.20   # Should reach Windows sandbox
+ping 192.168.56.30   # Should reach Metasploitable (if configured)
+Part 4: Installing Analysis Tools in Kali Linux
+4.1 Update System
+sudo apt update
+sudo apt upgrade -y
+sudo apt install -y python3 python3-pip git build-essential
+4.2 Install Volatility 3 (Memory Forensics)
+⚠  Note: Kali includes Volatility 2 by default; Volatility 3 must be installed
+manually.
+Option 1: Install from GitHub (Recommended) :
+cd ~
+git clone https://github.com/volatilityfoundation/volatility3.git
+cd volatility3
+pip3 install -r requirements.txt
+python3 setup.py install
+Option 2: Install via pip:
+pip3 install volatility3
+
+===PAGE 6===
+Verify the installation:
+python3 vol.py -h
+Create a convenient alias:
+echo 'alias vol3="python3 ~/volatility3/vol.py"' >> ~/.bashrc
+source ~/.bashrc
+Install Symbol Tables:
+Volatility 3 requires symbol tables to parse memory dumps. Download Windows symbols:
+cd ~/volatility3
+mkdir -p volatility3/symbols
+cd volatility3/symbols
+wget 
+https://downloads.volatilityfoundation.org/volatility3/symbols/windows.zip
+unzip windows.zip
+For Linux symbol tables, use dwarf2json:
+sudo apt install dwarf2json -y
+4.3 Install FakeNet-NG (Network Simulation)
+FakeNet-NG is a dynamic network analysis tool developed by Mandiant (formerly FireEye).
+Install from GitHub:
+cd ~
+git clone https://github.com/fireeye/flare-fakenet-ng.git
+cd flare-fakenet-ng
+pip3 install -r requirements.txt
+Free port 53 for DNS listener:
+sudo systemctl stop systemd-resolved
+Run FakeNet-NG (requires root privileges):
+sudo python3 fakenet.py
+Note: The latest release version is 3.5 (as of 2025). Pre-compiled versions are
+available from the releases page: https://github.com/mandiant/flare-fakenet-
+ng/releases.
+4.4 Install The Sleuth Kit (TSK)
+sudo apt install sleuthkit -y
+Verify installation:
+fls -h
+mactime -h
+4.5 Install Autopsy (Optional GUI)
+
+===PAGE 7===
+sudo apt install autopsy -y
+4.6 Install RegRipper (Registry Analysis)
+RegRipper is a forensic tool for analyzing Windows Registry hives.
+Install via apt (Recommended) :
+sudo apt update
+sudo apt install regripper -y
+Verify installation:
+regripper -h
+Manual installation (alternative) :
+git clone https://github.com/keydet89/RegRipper3.0.git
+cd RegRipper3.0
+4.7 Install Additional Analysis Tools
+# String extraction
+sudo apt install -y binutils  # includes strings command
+# PE file analysis (Python library)
+pip3 install pefile
+# YARA rules
+sudo apt install -y yara
+# Data carving tools
+sudo apt install -y foremost scalpel photorec
+# Network analysis (pre-installed in Kali)
+# Wireshark is pre-installed
+4.8 Install Tools in Windows Sandbox
+In the Win-Sandbox VM, install the following tools:
+1. Process Monitor (ProcMon)
+Download: https://docs.microsoft.com/en-us/sysinternals/downloads/procmon
+Extract to C:\Tools\ProcMon
+2. RegShot
+Download: https://sourceforge.net/projects/regshot/
+Extract to C:\Tools\RegShot
+3. API Monitor
+
+===PAGE 8===
+Download: http://www.apimonitor.com/
+Install to C:\Tools\APIMonitor
+4. Wireshark
+Download and install in Windows sandbox
+5. FakeNet-NG (Windows version)
+Download from: https://github.com/mandiant/flare-fakenet-ng/releases
+Extract to C:\Tools\FakeNet-NG
+6. FTK Imager
+Download: https://accessdata.com/product-download/ftk-imager
+Free registration required
+Install to Windows sandbox
+7. DumpIt (Memory acquisition)
+Download: https://raw.githubusercontent.com/thimbleweed/All-In-
+USB/master/utilities/DumpIt/DumpIt.exe
+Save to C:\Tools\DumpIt
+8. Python for Windows
+Download from python.org
+Install and ensure Python is in PATH
+Create the tools directory structure:
+C:\Tools\
+├── ProcMon\
+├── RegShot\
+├── APIMonitor\
+├── FakeNet-NG\
+├── FTK Imager\
+└── DumpIt\
+4.9 Create Windows Sandbox Snapshot
+This is the most critical step — create a clean snapshot after installing all tools, before
+executing any samples:
+1. Shut down the Win-Sandbox VM
+2. Right-click Win-Sandbox → Snapshot → Take Snapshot
+3. Snapshot name: "Clean - Tools Installed"
+4. Description: All analysis tools installed, system clean, no samples 
+executed
+
+===PAGE 9===
+5. Click "Take"
+Each time you execute a sample, simply revert to this snapshot to return to a
+clean state.
+Part 5: Lab 4 — Dynamic Malware Analysis
+5.1 Lab Overview
+Objective: Execute a benign teaching sample (sim_sample.py) in an isolated Windows
+sandbox, observe its behavior through dynamic analysis, and document Indicators of
+Compromise (IOCs).
+Environment:
+Analysis platform: Kali-Analyst (192.168.56.10)
+Execution sandbox: Win-Sandbox (192.168.56.20)
+5.2 Create the Teaching Sample
+On Kali-Analyst, create the simulated sample sim_sample.py:
+nano ~/sim_sample.py
+Paste the following content:
+#!/usr/bin/env python3
+"""
+SIMULATED MALWARE SAMPLE — FOR EDUCATIONAL USE ONLY
+Simulated behaviors:
+1. Write registry persistence entry
+2. Spawn child process
+3. Initiate network request (C2 communication simulation)
+"""
+import os
+import sys
+import subprocess
+import urllib.request
+import json
+import time
+import winreg
+def write_persistence():
+    """Simulate writing registry persistence"""
+    try:
+        key = winreg.HKEY_LOCAL_MACHINE
+        subkey = r"SOFTWARE\Microsoft\Windows\CurrentVersion\Run"
+        handle = winreg.OpenKey(key, subkey, 0, winreg.KEY_SET_VALUE)
+        winreg.SetValueEx(handle, "SystemHelper", 0, winreg.REG_SZ, 
+
+===PAGE 10===
+                          r"C:\Windows\Temp\svchost.exe")
+        winreg.CloseKey(handle)
+        print("[+] Persistence entry written to HKLM\...\Run")
+    except Exception as e:
+        print(f"[-] Persistence write failed: {e}")
+def spawn_helper():
+    """Simulate creating a child process"""
+    try:
+        subprocess.Popen(["calc.exe"], shell=True)
+        print("[+] Helper process spawned (calc.exe)")
+    except Exception as e:
+        print(f"[-] Helper spawn failed: {e}")
+def call_home():
+    """Simulate C2 communication"""
+    try:
+        url = "http://c2.example-test.local/beacon?id=42"
+        req = urllib.request.Request(url)
+        response = urllib.request.urlopen(req, timeout=5)
+        print(f"[+] C2 communication: {url} -> {response.status}")
+    except Exception as e:
+        print(f"[-] C2 call failed: {e}")
+def main():
+    print("[*] Simulated malware sample starting...")
+    write_persistence()
+    time.sleep(1)
+    spawn_helper()
+    time.sleep(1)
+    call_home()
+    print("[*] Sample finished execution.")
+if __name__ == "__main__":
+    main()
+5.3 Task 1: Baseline Capture
+Step 1: Revert to clean snapshot
+1. In VMware, right-click Win-Sandbox → Snapshot → Revert to Snapshot → Select
+"Clean - Tools Installed"
+Step 2: Start monitoring tools
+In Win-Sandbox, start the following tools in order:
+Start ProcMon:
+cmd
+# Run Command Prompt as Administrator
+
+===PAGE 11===
+cd C:\Tools\ProcMon
+procmon.exe /AcceptEula /BackingFile C:\baseline.pml
+The /BackingFile parameter saves captured data to a file to prevent
+memory overflow.
+Start RegShot (First Shot) :
+1. Run C:\Tools\RegShot\regshot-x64.exe (or appropriate version)
+2. In the "1st shot" tab, click "Create"
+3. Wait for scan to complete, click "Save" as C:\regshot1.txt
+Step 3: Capture memory baseline
+In Win-Sandbox, run DumpIt as Administrator:
+cmd
+C:\Tools\DumpIt\DumpIt.exe
+# Save memory dump as C:\memory_before.raw
+5.4 Task 2: Execute the Sample
+Step 1: Transfer the sample to Windows sandbox
+On Kali-Analyst, start a simple HTTP server:
+cd ~
+python3 -m http.server 8000
+In Win-Sandbox browser, visit: http://192.168.56.10:8000/sim_sample.py, download
+to C:\sample\.
+Step 2: Execute the sample
+In Win-Sandbox, open Command Prompt as Administrator:
+cmd
+cd C:\sample
+python sim_sample.py
+Observe the console output and record the sample's behavior.
+5.5 Task 3: Capture Post-Execution State
+Step 1: Stop ProcMon monitoring
+In ProcMon window, click File → Capture Events (uncheck to stop), then File → Save to save
+the log.
+Step 2: RegShot Second Shot
+
+===PAGE 12===
+1. In RegShot, switch to the "2nd shot" tab
+2. Click "Create"
+3. After scan completes, click "Save" as C:\regshot2.txt
+4. Click "Compare" to view registry differences
+5. Save comparison results as C:\regshot_diff.html
+Step 3: Capture post-execution memory
+Run DumpIt and save as C:\memory_after.raw
+Step 4: Transfer files to Kali
+Copy the following files from Win-Sandbox to Kali-Analyst:
+C:\baseline.pml
+C:\regshot1.txt, C:\regshot2.txt, C:\regshot_diff.html
+C:\memory_before.raw, C:\memory_after.raw
+5.6 Task 4: Volatility Memory Analysis
+Copy memory_before.raw and memory_after.raw to ~/labs/memory/ on Kali-
+Analyst.
+Step 1: List processes:
+cd ~/volatility3
+# Analyze post-execution memory
+python3 vol.py -f ~/labs/memory/memory_after.raw windows.pslist
+Step 2: Find hidden processes:
+python3 vol.py -f ~/labs/memory/memory_after.raw windows.psscan
+Compare pslist and psscan outputs — any process in psscan but not in pslist
+may be hidden.
+Step 3: Detect code injection:
+python3 vol.py -f ~/labs/memory/memory_after.raw windows.malfind
+malfind flags memory regions with suspicious permissions (e.g.,
+PAGE_EXECUTE_READWRITE) that don't map to disk files.
+Step 4: Dump specific process memory:
+# First find the python.exe PID
+python3 vol.py -f ~/labs/memory/memory_after.raw windows.pslist | grep 
+python
+# Assuming PID is 1234
+python3 vol.py -f ~/labs/memory/memory_after.raw windows.memmap --pid 1234 
+--dump
+
+===PAGE 13===
+5.7 Task 5: Network Behavior Analysis (FakeNet-NG)
+Step 1: Start FakeNet-NG on Kali:
+cd ~/flare-fakenet-ng
+sudo python3 fakenet.py
+FakeNet-NG listens on all interfaces and responds to DNS queries and HTTP
+requests.
+Step 2: Configure Windows sandbox DNS
+Point Win-Sandbox DNS to Kali-Analyst (192.168.56.10):
+1. Control Panel → Network and Sharing Center → Change adapter settings
+2. Right-click Ethernet → Properties → IPv4 → Properties
+3. Preferred DNS server: 192.168.56.10
+Step 3: Execute sample and observe FakeNet-NG output
+In Win-Sandbox, execute the sample again:
+cmd
+cd C:\sample
+python sim_sample.py
+On Kali, observe FakeNet-NG console output:
+DNS query: c2.example-test.local
+HTTP GET /beacon?id=42
+Record all domains, URL paths, and User-Agent strings.
+5.8 Task 6: Static Analysis
+Step 1: String extraction:
+cd ~
+strings sim_sample.py | grep -E 'https?://|beacon|Registry|Run'
+Step 2: Analyze PE header (if sample is compiled) :
+python3 -c "import pefile; pe=pefile.PE('sample.exe'); 
+print(pe.dump_info())"
+Step 3: Analyze script logic
+Review sim_sample.py source code to understand its functionality:
+Persistence: Registry Run key write
+Child process creation
+
+===PAGE 14===
+C2 communication
+5.9 Task 7: Write a YARA Rule
+Create YARA rule file ~/sim_sample.yar:
+rule Sim_Sample_Marker {
+    meta:
+        description = "Detects the teaching sample sim_sample.py"
+        author = "Student"
+        date = "2026-08-09"
+    
+    strings:
+        $s1 = "beacon" wide ascii
+        $s2 = "c2.example-test.local" wide ascii
+        $s3 = "SystemHelper" wide ascii
+        $s4 = "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run" wide 
+ascii
+    
+    condition:
+        any of ($s*)
+}
+Test the YARA rule:
+yara ~/sim_sample.yar ~/sim_sample.py
+5.10 Write IOC Report
+Create ~/Lab4_IOC_Report.md:
+# Lab 4 - Dynamic Malware Analysis Report
+## Sample Information
+- Filename: sim_sample.py
+- File Type: Python script
+- Hash: (Calculate SHA256)
+## Behavior Summary
+1. Persistence: Writes to 
+HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Run\SystemHelper
+2. Process Creation: Launches calc.exe as child process
+3. Network Communication: Attempts connection to c2.example-
+test.local/beacon?id=42
+## Indicators of Compromise (IOCs)
+### Network Indicators
+- Domain: c2.example-test.local
+- URL Path: /beacon
+- Parameter: id=42
+### Host Indicators
+
+===PAGE 15===
+- Registry Key: 
+HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Run\SystemHelper
+- Registry Value: C:\Windows\Temp\svchost.exe
+## YARA Rule
+(Paste the rule above)
+## Recommendations
+- Monitor for abnormal writes to Registry Run keys
+- Monitor DNS queries for c2.example-test.local
+Part 6: Lab 5 — Digital Forensics Investigation
+6.1 Lab Overview
+Objective: Analyze a (simulated) disk image and memory image from a compromised
+machine, reconstruct what happened, and write a forensic report.
+Preparation: In a real course, your instructor will provide pre-made evidence images. The
+steps below assume you have evidence.dd (disk image) and memory.img (memory
+image).
+6.2 Task 1: Image Verification
+Step 1: Calculate hash:
+cd ~/labs
+sha256sum evidence.dd
+# Compare against the value on the evidence tag
+If the hash doesn't match, stop immediately — this is the foundation of
+forensic soundness.
+Step 2: View image information:
+# Use mmls to view partition table
+mmls evidence.dd
+6.3 Task 2: File System Forensics
+Step 1: List partition contents:
+# Assuming partition offset is 2048 (adjust based on mmls output)
+fls -o 2048 evidence.dd
+Step 2: Generate timeline (Bodyfile) :
+# Generate bodyfile
+fls -r -o 2048 -m C: evidence.dd > bodyfile.txt
+
+===PAGE 16===
+# Use mactime to generate timeline
+mactime -b bodyfile.txt -d > timeline.csv
+# View the timeline
+head -20 timeline.csv
+Step 3: Analyze MFT records (NTFS) :
+# Extract MFT using icat
+icat -o 2048 evidence.dd 0 > mft.bin
+6.4 Task 3: Data Carving
+Step 1: Recover files with foremost:
+foremost -t jpg,pdf,zip,exe -i evidence.dd -o ~/labs/carved/
+Step 2: Recover files with photorec:
+photorec evidence.dd
+# Follow interactive prompts, select output directory
+Step 3: Examine recovered files:
+ls -la ~/labs/carved/
+file ~/labs/carved/*/*
+6.5 Task 4: Registry Analysis
+Step 1: Extract registry files from the image:
+# Find registry file locations
+fls -r -o 2048 evidence.dd | grep -i "SYSTEM\|SOFTWARE\|NTUSER"
+# Extract to local files
+icat -o 2048 evidence.dd <inode_number> > SYSTEM
+Step 2: Analyze with RegRipper:
+# Using the installed regripper command
+regripper -r ~/labs/SYSTEM -f system > ~/labs/system_report.txt
+regripper -r ~/labs/SOFTWARE -f software > ~/labs/software_report.txt
+# View Run keys
+cat ~/labs/system_report.txt | grep -A 10 "Run"
+Alternative using rip.pl (if installed manually) :
+cd ~/RegRipper3.0
+perl rip.pl -r ~/labs/SYSTEM -p system > ~/labs/system_report.txt
+6.6 Task 5: Memory Forensics
+Step 1: Analyze memory image:
+
+===PAGE 17===
+cd ~/volatility3
+# List processes
+python3 vol.py -f ~/labs/memory.img windows.pslist
+# Find hidden processes
+python3 vol.py -f ~/labs/memory.img windows.psscan
+# Detect code injection
+python3 vol.py -f ~/labs/memory.img windows.malfind
+# View network connections
+python3 vol.py -f ~/labs/memory.img windows.netscan
+# List registry hives
+python3 vol.py -f ~/labs/memory.img windows.hivelist
+Step 2: Extract suspicious processes:
+# Find suspicious PID, then dump
+python3 vol.py -f ~/labs/memory.img windows.dumpfiles --pid <PID>
+6.7 Task 6: Unified Timeline
+Step 1: Merge all events:
+cat timeline.csv registry_events.csv memory_events.csv | sort -t, -k1,1 > 
+unified_timeline.csv
+Step 2: Analyze attack sequence:
+Review unified_timeline.csv and identify in chronological order:
+1. Initial compromise time
+2. Persistence establishment
+3. Malicious activity period
+4. Data exfiltration (if any)
+6.8 Task 7: Write Forensic Report
+Create ~/Lab5_Forensic_Report.md:
+# Lab 5 - Digital Forensics Investigation Report
+## 1. Executive Summary
+(Brief description of findings)
+## 2. Evidence & Chain of Custody
+- Evidence File: evidence.dd
+- Hash: SHA256: xxxxx
+- Analyst: [Your name]
+- Analysis Date: 2026-08-09
+
+===PAGE 18===
+## 3. Methodology
+- Image verification
+- File system analysis
+- Data carving
+- Registry analysis
+- Memory forensics
+- Timeline analysis
+## 4. Key Findings
+### 4.1 Malicious Processes
+(List identified malicious processes)
+### 4.2 Persistence Mechanisms
+(List Registry Run keys, etc.)
+### 4.3 Network Indicators
+(List C2 domains, IPs, etc.)
+### 4.4 Timeline
+(Key event timeline)
+## 5. Indicators of Compromise
+(Complete IOC list)
+## 6. Conclusion & Recommendations
+(Summary and recommended remediation steps)
+Part 7: WannaCry Case Study — Extended Exercise
+7.1 Case Overview
+WannaCry was a global ransomware attack that infected hundreds of thousands of
+computers across 150+ countries. It exploited the EternalBlue vulnerability (MS17-010) in
+Windows SMBv1.
+Key Technical Details:
+Vulnerability: MS17-010 (SMBv1), exploited via leaked EternalBlue tool
+Backdoor: DoublePulsar for persistence
+Encryption: AES-128 per file + RSA-2048 for the AES key
+Kill Switch: Checked a specific domain; if resolvable, it exited
+7.2 Analysis Steps
+Step 1: PCAP Analysis:
+# Open WannaCry-related PCAP in Wireshark
+wireshark wannacry.pcap
+
+===PAGE 19===
+# Filter SMB traffic
+# Display filter: smb || smb2
+# Look for EternalBlue exploitation patterns
+# Display filter: smb.cmd == 0x71  # SMB_COM_TRANSACTION
+Step 2: Identify infected hosts:
+Look for abnormal traffic on TCP port 445
+Identify SMB exploitation attempts
+Flag hosts showing lateral movement patterns
+Step 3: Disk image analysis:
+Search for @WanaDecryptor@.exe files
+Check Registry Run keys
+Look for encrypted files (.WNCRY extension)
+Step 4: Memory analysis:
+Look for DoublePulsar backdoor 痕迹
+Search for decrypted RSA keys
+7.3 Discussion Questions
+1. How did worm-like propagation increase the impact versus a non-worm trojan?
+2. Why was the kill switch effective, and what could attackers have done differently?
+3. What forensic artefacts would confirm a specific machine was infected?
+4. Microsoft had issued patch MS17-010 59 days before the attack — why did so many
+systems remain vulnerable?
+Part 8: Troubleshooting Guide
+8.1 Common Issues and Solutions
+Problem Possible Cause Solution
+Kali can't ping Windows Incorrect network modeConfirm both VMs are
+"Host-only"
+Volatility 3 error "No suitable
+address space" Missing symbol tablesDownload and install ISF
+files
+FakeNet-NG fails to start Permission issue or port
+conflict
+Use sudo, check ports
+80/53
+Windows sandbox won't startInsufficient memory Reduce VM memory
+allocation
+Sample doesn't execute Python not installed Install Python on Windows
+
+===PAGE 20===
+8.2 Helpful Resources
+Volatility 3 Documentation: https://volatility3.readthedocs.io/
+FakeNet-NG Releases: https://github.com/mandiant/flare-fakenet-ng/releases
+The Sleuth Kit Documentation: https://www.sleuthkit.org/sleuthkit/
+RegRipper Documentation: https://www.kali.org/tools/regripper/
+Part 9: Lab Completion Checklist
+Mark all items as complete:
+VMware Workstation installed
+Kali Linux VM created and configured
+Windows sandbox VM created and configured
+All analysis tools installed
+VM network configured (Host-Only, static IPs)
+Windows sandbox snapshot created
+Lab 4 Tasks 1-7 completed
+IOC Report written
+Lab 5 Tasks 1-7 completed
+Forensic Report written
+WannaCry case study analysis completed
+Part 10: References
+Required Readings
+1. Moser, A., Kruegel, C., & Kirda, E. (2007). Limits of static analysis for malware detection.
+ACSAC.
+2. Egele, M., et al. (2012). A survey on automated dynamic malware-analysis techniques
+and tools. ACM Computing Surveys.
+3. Garfinkel, S. L. (2010). Digital forensics research: The next 10 years. Digital Investigation.
+Suggested Readings
+Ligh, M., et al. (2014). The Art of Memory Forensics. Wiley.
+Casey, E. (2011). Digital Evidence and Computer Crime. Academic Press.
+NIST SP 800-83: Guide to Malware Incident Prevention and Handling
+Symantec (2017). WannaCry: Ransomware with a Worm Component (technical
+whitepaper)
+Online Resources
+
+===PAGE 21===
+VirusTotal: https://www.virustotal.com/
+MalwareBazaar: https://bazaar.abuse.ch/
+Volatility 3 GitHub: https://github.com/volatilityfoundation/volatility3
+📌  REMINDER: All malware analysis must be conducted in isolated virtual
+machine environments. Never execute suspicious samples on physical
+machines or production systems. Revert to clean snapshots after each lab
+session.
+ 
+In [ ]:

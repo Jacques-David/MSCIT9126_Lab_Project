@@ -1,0 +1,18 @@
+syntax = "proto3";
+package calculator;
+
+service Calc {
+  rpc Add (AddRequest) returns (AddReply);
+  rpc Subtract (SubtractRequest) returns (SubtractReply);
+  rpc Multiply (MultiplyRequest) returns (MultiplyReply);
+  rpc Divide (DivideRequest) returns (DivideReply);
+}
+
+message AddRequest { int32 a = 1; int32 b = 2; }
+message AddReply { int32 result = 1; }
+message SubtractRequest { int32 a = 1; int32 b = 2; }
+message SubtractReply { int32 result = 1; }
+message MultiplyRequest { int32 a = 1; int32 b = 2; }
+message MultiplyReply { int32 result = 1; }
+message DivideRequest { int32 a = 1; int32 b = 2; }
+message DivideReply { int32 result = 1; string error = 2; }

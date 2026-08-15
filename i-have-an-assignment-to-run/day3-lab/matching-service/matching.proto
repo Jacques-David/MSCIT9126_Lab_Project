@@ -1,0 +1,47 @@
+syntax = "proto3";
+package matching;
+
+service MatchingService {
+  rpc RequestRide (RideRequest) returns (RideResponse);
+  rpc UpdateDriverLocation (DriverLocation) returns (Empty);
+  rpc StreamRideStatus (RideStatusRequest) returns (stream RideStatus);
+}
+
+message RideRequest {
+  string rider_id = 1;
+  Location pickup = 2;
+  Location dropoff = 3;
+  int32 passenger_count = 4;
+}
+
+message Location {
+  double latitude = 1;
+  double longitude = 2;
+}
+
+message DriverLocation {
+  string driver_id = 1;
+  Location current_location = 2;
+  string status = 3;
+}
+
+message RideResponse {
+  string ride_id = 1;
+  string status = 2;
+  string driver_id = 3;
+  int32 estimated_arrival_time = 4;
+}
+
+message RideStatus {
+  string ride_id = 1;
+  string status = 2;
+  Location driver_location = 3;
+  int32 estimated_time_remaining = 4;
+}
+
+message RideStatusRequest {
+  string ride_id = 1;
+  string rider_id = 2;
+}
+
+message Empty {}

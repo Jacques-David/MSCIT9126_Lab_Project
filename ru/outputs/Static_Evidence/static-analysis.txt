@@ -1,0 +1,11 @@
+=== SHA256 ===
+a3765d53baf3e3f5ae2de14c0610751e6e1ea88f0a9d8b25002d3ddcee92c449  sim_sample.py
+=== FILE TYPE ===
+sim_sample.py: Python script, ASCII text executable
+=== IOC STRINGS ===
+        subkey = r"SOFTWARE\Microsoft\Windows\CurrentVersion\Run"
+            "SystemHelper",
+        subprocess.Popen(["calc.exe"], shell=True)
+        print("[+] Helper process spawned (calc.exe)")
+        url = "http://c2.example-test.local/beacon?id=42"
+=== YARA ===

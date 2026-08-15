@@ -1,0 +1,14 @@
+d/d 13:	Users
++ d/d 14:	Analyst
+++ d/d 15:	Documents
++++ r/r 19:	incident_notes.txt
++++ r/r 21:	network_summary.tsv
+++ d/d 16:	Downloads
++++ r/r 23:	evidence_bundle.zip
+d/d 11:	lost+found
+d/d 2049:	Windows
++ d/d 17:	System32
+++ d/d 18:	config
++++ r/r 20:	registry_export.txt
+V/V 8193:	$OrphanFiles
++ -/r * 22:	OrphanFile-22

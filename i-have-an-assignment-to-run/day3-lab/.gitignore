@@ -1,0 +1,8 @@
+.venv/
+work/
+outputs/
+__pycache__/
+*.py[cod]
+*.class
+.idea/
+.vscode/

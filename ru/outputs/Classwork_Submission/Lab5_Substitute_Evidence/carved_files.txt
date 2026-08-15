@@ -1,0 +1,1 @@
+carved/carved-1.zip: Zip archive data, made by v2.0 UNIX, extract using at least v2.0, last modified Aug 11 2026 12:25:36, uncompressed size 132, method=deflate

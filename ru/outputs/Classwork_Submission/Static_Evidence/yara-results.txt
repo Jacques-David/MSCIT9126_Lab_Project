@@ -1,0 +1,5 @@
+Sim_Sample_Marker sim_sample.py
+0x473:$s1: beacon
+0x45d:$s2: c2.example-test.local
+0x1e0:$s3: SystemHelper
+0x12f:$s4: SOFTWARE\Microsoft\Windows\CurrentVersion\Run
